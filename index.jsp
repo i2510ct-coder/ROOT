@@ -1,206 +1,252 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<html>
+<!DOCTYPE html>
+<html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ECサイト</title>
+<title>マルシェオンライン 開発ポータル</title>
 <style>
-  body { margin: 0; font-family: sans-serif; background: #f8f9fa; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; background: #f8fafc; color: #1f2937; line-height: 1.6; }
 
-  /* ヘッダー全体のレイアウト調整 */
-  .site-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 16px; background: #1e2d42; color: #fff;
-    position: relative; z-index: 20;
-  }
-  
-  /* 左側の塊（ボタン＋タイトル） */
-  .header-left {
-    display: flex; align-items: center; gap: 12px;
-  }
-  .site-header .title { font-size: 1.1rem; font-weight: bold; letter-spacing: 0.05em; }
+  /* ヘッダー */
+  .site-header { padding: 12px 24px; background: #ffffff; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .site-header .title { font-size: 1.15rem; font-weight: bold; color: #0f172a; letter-spacing: 0.03em; }
 
-  /* 右側の塊（ログイン＋新規登録ボタン） */
-  .header-right {
-    display: flex; align-items: center; gap: 10px;
-  }
-
-  /* 右側ボタンの共通スタイル */
-  .header-btn {
-    display: inline-block; text-decoration: none; font-size: 0.85rem;
-    font-weight: bold; padding: 6px 14px; border-radius: 4px;
-    transition: opacity 0.2s;
-  }
-  .header-btn:hover { opacity: 0.85; }
-  
-  /* ログインボタン（白枠） */
-  .btn-login {
-    color: #fff; border: 1px solid #fff; background: transparent;
-  }
-  /* 新規登録ボタン（テラコッタオレンジ） */
-  .btn-register {
-    color: #fff; background: #c84c24; border: none;
-  }
-
-  /* ハンバーガーボタン */
-  .menu-btn {
-    width: 40px; height: 40px; padding: 11px 8px;
-    background: none; border: none; cursor: pointer;
-    display: flex; flex-direction: column; justify-content: space-between;
-  }
-  .menu-btn span {
-    display: block; height: 3px; background: #fff; border-radius: 2px;
-    transition: transform .25s, opacity .25s; width: 100%;
-  }
-  /* 開いたとき「×」に変形 */
-  .menu-btn.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  /* ハンバーガー */
+  .menu-btn { width: 40px; height: 40px; padding: 10px 8px; background: none; border: none; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; border-radius: 6px; transition: background 0.2s; }
+  .menu-btn:hover { background: #f1f5f9; }
+  .menu-btn span { display: block; height: 2.5px; background: #0f172a; border-radius: 2px; transition: transform 0.25s, opacity 0.25s; width: 100%; }
+  .menu-btn.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
   .menu-btn.open span:nth-child(2) { opacity: 0; }
-  .menu-btn.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .menu-btn.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
 
-  /* メニュー本体 */
-  .menu {
-    position: fixed; top: 0; left: -260px; width: 240px; height: 100%;
-    box-sizing: border-box;
-    background: #fff; box-shadow: 2px 0 8px rgba(0,0,0,.2);
-    padding: 70px 0 20px; transition: left .25s; z-index: 10;
-    overflow-y: auto; /* 項目が増えて縦に長くなってもスクロールできるように設定 */
-  }
+  /* スライドメニュー */
+  .menu { position: fixed; top: 0; left: -280px; width: 260px; height: 100%; box-sizing: border-box; background: #ffffff; box-shadow: 4px 0 16px rgba(15,23,42,0.1); padding: 72px 0 24px; transition: left 0.25s ease; z-index: 15; overflow-y: auto; }
   .menu.open { left: 0; }
-  .menu a {
-    display: block; padding: 14px 20px; color: #22344a;
-    text-decoration: none; border-bottom: 1px solid #eee;
-  }
-  .menu a:hover { background: #f3f1ea; }
-
-  /* メニューを開いたときの背景 */
-  .overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,.4); z-index: 5;
-  }
+  .menu a { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; color: #1e293b; font-size: 0.92rem; font-weight: 600; text-decoration: none; border-bottom: 1px solid #f1f5f9; }
+  .menu a:hover { background: #fffbeb; color: #b45309; }
+  .menu-section-spacer { height: 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+  .menu-label { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; font-size: 0.82rem; font-weight: bold; color: #475569; background: #f8fafc; border-bottom: 1px solid #e2e8f0; cursor: pointer; user-select: none; }
+  .menu-label::after { content: '▼'; font-size: 0.65rem; color: #64748b; transition: transform 0.2s; }
+  .menu-label.active::after { transform: rotate(180deg); }
+  .menu-child { display: none; background: #ffffff; }
+  .menu-child.active { display: block; }
+  .menu-child a { padding-left: 32px; font-weight: normal; }
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 10; }
   .overlay.open { display: block; }
 
-  .content { padding: 32px 24px; }
-  .content h1 { font-size: 1.6rem; color: #333; margin-bottom: 16px; }
-  .content a { color: #004bb1; text-decoration: underline; }
-  .content a:hover { text-decoration: none; }
+  /* メイン */
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 20px 60px; }
 
-  /* ▼▼▼ アコーディオン用の修正スタイル ▼▼▼ */
-  
-  /* 開閉ボタンになる見出し（ラベル） */
-  .menu-label {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 16px 20px; font-size: .75rem; font-weight: bold;
-    color: #8a8272; border-bottom: 1px solid #eee; background: #faf8f2;
-    cursor: pointer;  user-select: none;
-  }
-  
-  /* 右側に「▼」マークを表示 */
-  .menu-label::after {
-    content: '▼';
-    font-size: 0.6rem;
-    color: #a09888;
-    transition: transform 0.2s;
-  }
-  
-  /* 開いているときは「▼」をひっくり返す */
-  .menu-label.active::after {
-    transform: rotate(180deg);
-  }
+  .hero-box { background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%); padding: 32px 28px; border-radius: 12px; border: 1px solid #bae6fd; margin-bottom: 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+  .hero-text h1 { margin: 0 0 8px; font-size: 1.45rem; color: #0f172a; }
+  .hero-text p { margin: 0; font-size: 0.95rem; color: #334155; }
+  .ec-link-btn { display: inline-block; padding: 14px 28px; background: #f59e0b; color: #ffffff; font-size: 1rem; font-weight: bold; text-decoration: none; border-radius: 8px; box-shadow: 0 2px 6px rgba(245,158,11,0.35); transition: background 0.2s, transform 0.1s; white-space: nowrap; }
+  .ec-link-btn:hover { background: #d97706; transform: translateY(-1px); }
 
-  /* 子メニューを包むコンテナ */
-  .menu-child {
-    display: none; /* 初期状態は非表示（隠す） */
-    background: #fff;
+  .section-header { margin: 44px 0 16px; padding-left: 12px; border-left: 4px solid #f59e0b; }
+  .section-header h2 { margin: 0; font-size: 1.15rem; color: #0f172a; }
+  .section-header p { margin: 4px 0 0; font-size: 0.88rem; color: #64748b; }
+  .section-header.risk { border-left-color: #ef4444; }
+
+  /* 概要 */
+  .overview-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .overview-item .label { font-size: 0.8rem; font-weight: bold; color: #64748b; margin-bottom: 4px; }
+  .overview-item .value { font-size: 0.95rem; color: #0f172a; }
+
+  /* 課題カード */
+  .issue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .issue-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+  .issue-badge { align-self: flex-start; font-size: 0.75rem; font-weight: bold; color: #0369a1; background: #e0f2fe; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; }
+  .issue-voice { font-size: 0.88rem; color: #475569; background: #f8fafc; padding: 10px 12px; border-radius: 6px; border-left: 3px solid #94a3b8; margin-bottom: 12px; }
+  .issue-solution { font-size: 0.93rem; font-weight: bold; color: #0f172a; margin-top: auto; }
+  .issue-solution span { color: #d97706; margin-right: 4px; }
+
+  /* リスク */
+  .security-badge { align-self: flex-start; font-size: 0.75rem; font-weight: bold; color: #b91c1c; background: #fee2e2; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; }
+  .security-voice { font-size: 0.88rem; color: #7f1d1d; background: #fef2f2; padding: 10px 12px; border-radius: 6px; border-left: 3px solid #ef4444; margin-bottom: 12px; }
+  .security-card .issue-solution span { color: #dc2626; }
+
+  /* 技術 */
+  .tech-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .tech-group h4 { margin: 0 0 8px; font-size: 0.85rem; color: #64748b; }
+  .tech-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tech-tag { font-size: 0.82rem; font-weight: 600; color: #1e293b; background: #f1f5f9; padding: 4px 10px; border-radius: 6px; border: 1px solid #cbd5e1; }
+
+  @media (max-width: 600px) {
+    .hero-box { padding: 24px 20px; }
+    .ec-link-btn { width: 100%; text-align: center; box-sizing: border-box; }
   }
-  
-  /* activeクラスがついたら表示する */
-  .menu-child.active {
-    display: block;
-  }
-  
-  /* ▲▲▲ ここまで ▲▲▲ */
 </style>
 </head>
 <body>
 
-<div class="site-header">
+<header class="site-header">
   <div class="header-left">
-    <button class="menu-btn" id="menuBtn" aria-label="メニュー">
+    <button class="menu-btn" id="menuBtn" aria-label="メニューを開く">
       <span></span><span></span><span></span>
     </button>
-    <div class="title">マルシェオンライン</div>
+    <div class="title">マルシェオンライン 開発ポータル</div>
   </div>
-  
-  <div class="header-right">
-    <a href="/marche-online/login" class="header-btn btn-login">ログイン</a>
-    <a href="/marche-online/register" class="header-btn btn-register">新規登録</a>
-  </div>
-</div>
+</header>
 
 <nav class="menu" id="menu">
-  <a href="index.jsp">トップ</a>
-  <a href="https://172.16.1.123/marche-online/products">商品一覧</a>
-  <br>
-  <a href="/marche/works/">チーム全体の進捗</a>
-  <a href="https://miragedecoy0217-cmd.github.io/marche-online/">プロジェクト計画書</a>
-  <a href="https://miragedecoy0217-cmd.github.io/marche-online/wbs.html">WBS</a>
-  <br>
-<!-- 個人のタスク進捗（アコーディオン化） -->
-  <div class="menu-label js-accordion-toggle">個人のタスク＆成果物
-  </div>
+  <a href="/marche/works/">チーム全体の進捗 <span>→</span></a>
+  <a href="https://miragedecoy0217-cmd.github.io/marche-online/" target="_blank" rel="noopener">プロジェクト計画書 <span>↗</span></a>
+  <a href="https://miragedecoy0217-cmd.github.io/marche-online/wbs.html" target="_blank" rel="noopener">WBS（作業分解構造） <span>↗</span></a>
+
+  <div class="menu-section-spacer"></div>
+
+  <div class="menu-label js-accordion-toggle">個人の進捗＆成果物</div>
   <div class="menu-child">
     <a href="/marche/Nishizono/">西園</a>
     <a href="/marche/Teramoto/">寺本</a>
     <a href="/marche/Inoue/">井上</a>
-   
   </div>
 
-  <!-- 個人ページ（アコーディオン化） -->
   <div class="menu-label js-accordion-toggle">個人ページ</div>
   <div class="menu-child">
-    <a href="https://infinityfree.io" target="_blank" rel="noopener">西園のページ</a>
-    <a href="http://172.16.1.118:8080/sample/index.jsp" target="_blank" rel="noopener">寺本のページ</a>
+    <a href="https://infinityfree.io" target="_blank" rel="noopener">西園のページ <span>↗</span></a>
+    <a href="http://172.16.1" target="_blank" rel="noopener">寺本のページ <span>↗</span></a>
     <a href="/inoue/">井上のページ</a>
-    
   </div>
-
-
 </nav>
 <div class="overlay" id="overlay"></div>
 
-<div class="content">
-  <h1>ようこそ ECサイトへ</h1>
-  <a href="/marche-online/">ECサイトのトップへ</a>
+<main class="container">
+
+  <!-- ヒーロー -->
+  <section class="hero-box">
+    <div class="hero-text">
+      <h1>マルシェオンライン ECサイト刷新プロジェクト</h1>
+      <p>制作中のECサイト本体と、現場の課題・セキュリティ対策をまとめています。</p>
+    </div>
+    <a href="/marche-online/" class="ec-link-btn">ECサイトのトップへ →</a>
+  </section>
+
+  <!-- クライアント概要 -->
+  <div class="section-header">
+    <h2>クライアント背景・プロジェクト概要</h2>
+  </div>
+  <div class="overview-box">
+    <div class="overview-item">
+      <div class="label">運営会社（架空）</div>
+      <div class="value">マルシェオンライン株式会社（従業員30名）</div>
+    </div>
+    <div class="overview-item">
+      <div class="label">事業内容</div>
+      <div class="value">食品・日用品を中心としたECサイト運営</div>
+    </div>
+    <div class="overview-item">
+      <div class="label">刷新の背景</div>
+      <div class="value">顧客増加により既存システム（PHP製）が限界</div>
+    </div>
+  </div>
+
+  <!-- 7つの課題 -->
+  <div class="section-header">
+    <h2>現場の7つの課題と解決アプローチ（工夫した点）</h2>
+    <p>各部署の声から課題を整理し、システムで解決しました。</p>
+  </div>
+  <div class="issue-grid">
+    <div class="issue-card">
+      <span class="issue-badge">① 在庫担当</span>
+      <div class="issue-voice">「商品が増えすぎて、在庫管理がExcelではもう限界なんです…」</div>
+      <div class="issue-solution"><span>▶今後掲載します</span></div>
+    </div>
+    <div class="issue-card">
+      <span class="issue-badge">② インフラ担当</span>
+      <div class="issue-voice">「セール時にアクセスが増えると、サーバが落ちてしまうんですよね」</div>
+      <div class="issue-solution"><span>▶今後掲載します</span></div>
+    </div>
+    <div class="issue-card">
+      <span class="issue-badge">③ 管理担当</span>
+      <div class="issue-voice">「PCの画面前で長時間作業するので、事務スタッフ向けに見やすい管理画面にしてほしいです」</div>
+      <div class="issue-solution"><span>▶今後掲載します</span></div>
+    </div>
+    <div class="issue-card">
+      <span class="issue-badge">④ 開発担当</span>
+      <div class="issue-voice">「レビュー機能を付けたいって話は前からあるのに、古いシステムで実装できないんですよ」</div>
+      <div class="issue-solution"><span>▶今後掲載します</span></div>
+    </div>
+    <div class="issue-card">
+      <span class="issue-badge">⑤ サポート担当</span>
+      <div class="issue-voice">「お客様から“印刷したときに商品ページがきれいに出ない”ってよく言われるんです」</div>
+      <div class="issue-solution"><span>▶今後掲載します</span></div>
+    </div>
+    <div class="issue-card">
+      <span class="issue-badge">⑥ マーケティング担当</span>
+      <div class="issue-voice">「売上データを分析したいのに、毎朝CSVを手作業で集計してる状態です……」</div>
+      <div class="issue-solution"><span>▶今後掲載します</span></div>
+    </div>
+    <div class="issue-card">
+      <span class="issue-badge">⑦ 営業担当</span>
+      <div class="issue-voice">「決済画面の操作が複雑で、PCに不慣れなお客様が途中で離脱してしまって困っています」</div>
+      <div class="issue-solution"><span>▶今後掲載します</span></div>
+    </div>
+  </div>
+
+
+  <!-- 使用技術 -->
+  <div class="section-header">
+    <h2>使用技術・開発環境</h2>
+  </div>
+  <div class="tech-box">
+    <div class="tech-group">
+      <h4>サーバー / インフラ</h4>
+      <div class="tech-tags">
+        <span class="tech-tag">AlmaLinux</span>
+        <span class="tech-tag">Apache</span>
+        <span class="tech-tag">Tomcat</span>
+      </div>
+    </div>
+    <div class="tech-group">
+      <h4>データベース</h4>
+      <div class="tech-tags">
+        <span class="tech-tag">PostgreSQL</span>
+      </div>
+    </div>
+    <div class="tech-group">
+      <h4>フロントエンド</h4>
+      <div class="tech-tags">
+        <span class="tech-tag">CSS（@media print）</span>
+      </div>
+    </div>
+    <div class="tech-group">
+      <h4>セキュリティ</h4>
+      <div class="tech-tags">
+        <span class="tech-tag">HTTPS（SSL/TLS）</span>
+      </div>
+    </div>
+    <div class="tech-group">
+      <h4>開発管理</h4>
+      <div class="tech-tags">
+        <span class="tech-tag">Git / GitHub</span>
+      </div>
+    </div>
+  今後確定したものを掲載します。
 </div>
 
+</main>
+
 <script>
-  // ハンバーガーメニューの開閉処理
   const btn = document.getElementById("menuBtn");
   const menu = document.getElementById("menu");
   const overlay = document.getElementById("overlay");
-
-  function toggle() {
+  function toggleMenu() {
     btn.classList.toggle("open");
     menu.classList.toggle("open");
     overlay.classList.toggle("open");
   }
-  btn.addEventListener("click", toggle);
-  overlay.addEventListener("click", toggle);
-
-  // ▼▼▼ アコーディオン開閉用のJavaScriptを追加 ▼▼▼
-  const toggles = document.querySelectorAll(".js-accordion-toggle");
-  
-  toggles.forEach(toggle => {
-    toggle.addEventListener("click", () => {
-      // クリックされたラベルの次の要素（.menu-child）を取得
-      const childMenu = toggle.nextElementSibling;
-      
-      // activeクラスをつけ外しして表示・非表示を切り替える
+  btn.addEventListener("click", toggleMenu);
+  overlay.addEventListener("click", toggleMenu);
+  document.querySelectorAll(".js-accordion-toggle").forEach(function (toggle) {
+    toggle.addEventListener("click", function () {
       toggle.classList.toggle("active");
-      childMenu.classList.toggle("active");
+      toggle.nextElementSibling.classList.toggle("active");
     });
   });
 </script>
-
 </body>
 </html>
